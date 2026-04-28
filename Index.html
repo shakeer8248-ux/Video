@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Web Cast</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+</head>
+<body style="background:#000; color:#fff; text-align:center;">
+    <div id="setup">
+        <button onclick="start('tv')" style="padding:20px;">I AM TV</button>
+        <button onclick="start('mobile')" style="padding:20px;">I AM MOBILE</button>
+    </div>
+
+    <div id="display" style="display:none;">
+        <h2 id="status"></h2>
+        <video id="v" controls style="width:100%;"></video>
+        <div id="controls" style="display:none;">
+            <input id="url" placeholder="Video Link .mp4" style="width:80%; padding:10px;">
+            <button onclick="send()" style="padding:10px;">CAST</button>
+        </div>
+    </div>
+
+    <script>
+        // PASTE YOUR FIREBASE CONFIG HERE FROM THE CONSOLE
+        const firebaseConfig = {
+  apiKey: "AIzaSyCG_pnsOpbUA7jwM8PMWkG5rlcdkzJhR5w",
+  authDomain: "video-e3da4.firebaseapp.com",
+  databaseURL: "https://video-e3da4-default-rtdb.firebaseio.com",
+  projectId: "video-e3da4",
+  storageBucket: "video-e3da4.firebasestorage.app",
+  messagingSenderId: "759384794187",
+  appId: "1:759384794187:web:babbeeb5a77169f7c2d9ce"
+};
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database().ref('cast');
+
+        function start(role) {
+            document.getElementById('setup').style.display = 'none';
+            document.getElementById('display').style.display = 'block';
+            
+            if(role === 'tv') {
+                document.getElementById('status').innerText = "TV Mode: Waiting...";
+                db.on('value', (s) => {
+                    let data = s.val();
+                    if(data) { document.getElementById('v').src = data; document.getElementById('v').play(); }
+                });
+            } else {
+                document.getElementById('status').innerText = "Mobile Remote";
+                document.getElementById('controls').style.display = 'block';
+            }
+        }
+
+        function send() {
+            db.set(document.getElementById('url').value);
+            alert("Sent!");
+        }
+    </script>
+</body>
+</html>
